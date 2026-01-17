@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <img src="{% static 'img/hero_bg.png' %}" alt="JJK Hero Background" class="hero-bg">
+    <div class="hero-content">
+        <h1 class="hero-title">Jujutsu Kaisen Wiki</h1>
+        <p class="hero-subtitle">Explore the world of curses, sorcerers, and cursed energy</p>
+    </div>
+</div>
+
+<div class="container" style="max-width: 1200px; margin: 0 auto; padding: 0 1rem;">
+    <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-top: 3rem;">
+        <a href="{% url 'fundamental_list' %}" style="text-decoration: none;">
+            <div class="feature-card">
+                <div class="feature-icon">📚</div>
+                <h3 class="feature-title">Fundamentals</h3>
+                <p class="feature-description">Learn about the core concepts of jujutsu sorcery, cursed energy, and
+                    techniques</p>
+            </div>
+        </a>
+
+        <a href="{% url 'character_list' %}" style="text-decoration: none;">
+            <div class="feature-card">
+                <div class="feature-icon">⚔️</div>
+                <h3 class="feature-title">Characters</h3>
+                <p class="feature-description">Discover sorcerers, curses, and their unique abilities and backstories
+                </p>
+            </div>
+        </a>
+
+        <a href="{% url 'event_list' %}" style="text-decoration: none;">
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3 class="feature-title">Events</h3>
+                <p class="feature-description">Explore the timeline of major incidents and battles in the jujutsu world
+                </p>
+            </div>
+        </a>
+    </div>
+
+    <div style="text-align: center; margin-top: 4rem; margin-bottom: 3rem;">
+        <h2 style="font-size: 2rem; margin-bottom: 1rem; color: var(--color-text-primary);">Welcome to the JJK
+            Encyclopedia</h2>
+        <p
+            style="color: var(--color-text-secondary); max-width: 800px; margin: 0 auto; font-size: 1.125rem; line-height: 1.8;">
+            Dive deep into the intricate world of Jujutsu Kaisen. From the fundamental principles of cursed energy
+            to the powerful techniques wielded by sorcerers, explore everything you need to know about this captivating
+            universe.
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Event: {{ object.date }}{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 900px; margin: 0 auto; padding: 2rem 1rem;">
+    <a href="{% url 'event_list' %}" class="back-button">
+        ← Back to Events
+    </a>
+
+    <div class="detail-container">
+        <div style="margin-bottom: 1.5rem;">
+            <span class="badge-custom badge-date">{{ object.date }}</span>
+        </div>
+
+        <div class="detail-content">
+            {{ object.description|linebreaks }}
+        </div>
+
+        {% if object.involved_characters.all %}
+        <div>
+            <h2 class="section-header">Involved Characters</h2>
+            <div
+                style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem;">
+                {% for character in object.involved_characters.all %}
+                <a href="{{ character.get_absolute_url }}" style="text-decoration: none;">
+                    <div class="card-custom" style="text-align: center; padding: 1.5rem 1rem;">
+                        <h3
+                            style="font-size: 1.125rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--color-text-primary);">
+                            {{ character.name }}
+                        </h3>
+                        <p style="color: var(--color-accent-purple); font-size: 0.875rem; font-weight: 500;">
+                            {{ character.role }}
+                        </p>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

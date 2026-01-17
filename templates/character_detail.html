@@ -1,0 +1,349 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ object.name }}{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 1100px; margin: 0 auto; padding: 2rem 1rem;">
+    <a href="{% url 'character_list' %}" class="back-button">
+        ← Back to Characters
+    </a>
+
+    <div class="detail-container">
+        <!-- Character Header -->
+        <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-bottom: 1.5rem;">
+            <h1 class="detail-title" style="margin: 0;">{{ object.name }}</h1>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                <span class="badge-custom badge-role">{{ object.role }}</span>
+                <span class="badge-custom"
+                    style="background: linear-gradient(135deg, #ffd700, #ff8c00); color: #000; font-weight: 700;">
+                    {{ object.grade }}
+                </span>
+            </div>
+        </div>
+
+        <!-- Character Info Grid -->
+        {% if object.age or object.affiliation %}
+        <div
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+            {% if object.age %}
+            <div class="card-custom" style="padding: 1rem;">
+                <p style="color: var(--color-text-muted); font-size: 0.875rem; margin-bottom: 0.25rem;">Age</p>
+                <p style="color: var(--color-text-primary); font-size: 1.125rem; font-weight: 600; margin: 0;">
+                    {{object.age }}</p>
+            </div>
+            {% endif %}
+            {% if object.affiliation %}
+            <div class="card-custom" style="padding: 1rem;">
+                <p style="color: var(--color-text-muted); font-size: 0.875rem; margin-bottom: 0.25rem;">Affiliation</p>
+                <p style="color: var(--color-text-primary); font-size: 1.125rem; font-weight: 600; margin: 0;">
+                    {{object.affiliation }}</p>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Description Section -->
+        <div style="margin-bottom: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2 class="section-header">About</h2>
+                {% if user.is_authenticated %}
+                <a href="{% url 'suggest_edit' content_type='character' object_id=object.id field_name='description' %}"
+                    style="font-size: 0.875rem; color: var(--color-accent-blue); text-decoration: none; padding: 0.5rem 1rem; border: 1px solid var(--color-accent-blue); border-radius: 6px; transition: all 0.3s ease;">
+                    📝 Suggest Edit
+                </a>
+                {% endif %}
+            </div>
+            <div class="detail-content">
+                {{ object.description|linebreaks }}
+            </div>
+        </div>
+
+        <!-- Cursed Techniques Section -->
+        {% if object.techniques.all %}
+        <div style="margin-bottom: 2rem;">
+            <h2 class="section-header">⚡ Cursed Techniques</h2>
+            <p style="color: var(--color-text-muted); font-size: 0.95rem; margin-bottom: 1rem; font-style: italic;">
+                Click on any technique to view detailed information
+            </p>
+            <div style="display: grid; gap: 1.25rem; margin-top: 1rem;">
+                {% for technique in object.techniques.all %}
+                <div class="technique-card clickable"
+                    onclick="showTechniqueDetail({{ technique.id }}, '{{ technique.name|escapejs }}', `{{ technique.description|escapejs|linebreaks }}`)"
+                    style="cursor: pointer; transition: all 0.3s ease;">
+                    <h3
+                        style="font-size: 1.375rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--color-accent-cyan); display: flex; align-items: center; justify-content: space-between;">
+                        <span>{{ technique.name }}</span>
+                        <span style="font-size: 1rem; color: var(--color-text-muted);">▼</span>
+                    </h3>
+                    <p style="color: var(--color-text-secondary); font-size: 0.95rem;">
+                        {{ technique.description|truncatewords:15 }}... <span
+                            style="color: var(--color-accent-blue); font-weight: 600;">Click for details</span>
+                    </p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Domain Expansion Section -->
+        {% if object.domain_expansion %}
+        <div style="margin-bottom: 2rem;">
+            <h2 class="section-header">🌀 Domain Expansion</h2>
+            <p style="color: var(--color-text-muted); font-size: 0.95rem; margin-bottom: 1rem; font-style: italic;">
+                Click to view detailed information about this character's Domain Expansion
+            </p>
+            <div class="domain-card clickable"
+                onclick="showDomainDetail('{{ object.name|escapejs }}', `{{ object.domain_expansion|escapejs|linebreaks }}`)">
+                <h3
+                    style="font-size: 1.5rem; font-weight: 800; margin-bottom: 0.5rem; background: var(--gradient-cursed); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; display: flex; align-items: center; justify-content: space-between;">
+                    <span>🌀 Domain Expansion</span>
+                    <span
+                        style="font-size: 1rem; color: var(--color-text-muted); -webkit-text-fill-color: initial;">▼</span>
+                </h3>
+                <p style="color: var(--color-text-secondary); font-size: 0.95rem;">
+                    {{ object.domain_expansion|truncatewords:20 }}... <span
+                        style="color: var(--color-accent-purple); font-weight: 600;">Click for full details</span>
+                </p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Abilities & Skills Section -->
+        {% if object.abilities %}
+        <div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2 class="section-header">💫 Other Abilities & Skills</h2>
+                {% if user.is_authenticated %}
+                <a href="{% url 'suggest_edit' content_type='character' object_id=object.id field_name='abilities' %}"
+                    style="font-size: 0.875rem; color: var(--color-accent-blue); text-decoration: none; padding: 0.5rem 1rem; border: 1px solid var(--color-accent-blue); border-radius: 6px; transition: all 0.3s ease;">
+                    📝 Suggest Edit
+                </a>
+                {% endif %}
+            </div>
+            <div class="card-custom" style="margin-top: 1rem; background: rgba(45, 27, 61, 0.4);">
+                <div style="color: var(--color-text-secondary); font-size: 1rem; line-height: 1.8;">
+                    {{ object.abilities|linebreaks }}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Expanded Technique Detail Section (Hidden by default) -->
+    <div id="techniqueDetailSection" class="technique-detail-section" style="display: none;">
+        <div class="detail-container"
+            style="margin-top: 2rem; border: 2px solid var(--color-accent-blue); position: relative;">
+            <button onclick="closeTechniqueDetail()" class="close-detail-btn">✕</button>
+            <h2 id="techniqueDetailTitle" class="section-header"
+                style="color: var(--color-accent-cyan); font-size: 2rem;">
+            </h2>
+            <div id="techniqueDetailContent" class="detail-content"
+                style="font-size: 1.125rem; line-height: 1.9; margin-top: 1.5rem;">
+            </div>
+        </div>
+    </div>
+
+    <!-- Expanded Domain Detail Section (Hidden by default) -->
+    <div id="domainDetailSection" class="technique-detail-section" style="display: none;">
+        <div class="detail-container"
+            style="margin-top: 2rem; border: 2px solid var(--color-accent-purple); position: relative; background: linear-gradient(135deg, rgba(157, 78, 221, 0.05), rgba(255, 0, 110, 0.05));">
+            <button onclick="closeDomainDetail()" class="close-detail-btn">✕</button>
+            <h2 id="domainDetailTitle" class="section-header" style="font-size: 2rem;">
+            </h2>
+            <div id="domainDetailContent" class="detail-content"
+                style="font-size: 1.125rem; line-height: 1.9; margin-top: 1.5rem;">
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Additional styling for character detail page */
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .technique-card {
+        background: rgba(26, 22, 37, 0.6);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(157, 78, 221, 0.2);
+        border-left: 4px solid var(--color-accent-blue);
+        border-radius: 12px;
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .technique-card.clickable:hover {
+        transform: translateX(8px);
+        border-color: var(--color-accent-cyan);
+        box-shadow: var(--shadow-glow);
+        background: rgba(0, 212, 255, 0.05);
+    }
+
+    .technique-card.clickable:active {
+        transform: translateX(8px) scale(0.98);
+    }
+
+    .technique-detail-section {
+        animation: slideInUp 0.5s ease;
+    }
+
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .close-detail-btn {
+        position: absolute;
+        top: 1.5rem;
+        right: 1.5rem;
+        background: rgba(255, 0, 110, 0.2);
+        border: 2px solid var(--color-accent-red);
+        color: var(--color-accent-red);
+        font-size: 1.5rem;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+    }
+
+    .close-detail-btn:hover {
+        background: var(--color-accent-red);
+        color: white;
+        transform: rotate(90deg);
+        box-shadow: 0 0 20px rgba(255, 0, 110, 0.5);
+    }
+
+    .domain-card {
+        background: rgba(45, 27, 61, 0.6);
+        backdrop-filter: blur(10px);
+        border: 2px solid rgba(157, 78, 221, 0.3);
+        border-left: 4px solid var(--color-accent-purple);
+        border-radius: 12px;
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .domain-card.clickable:hover {
+        transform: translateX(8px);
+        border-color: var(--color-accent-purple);
+        box-shadow: 0 0 30px rgba(157, 78, 221, 0.5);
+        background: rgba(157, 78, 221, 0.05);
+    }
+
+    .domain-card.clickable:active {
+        transform: translateX(8px) scale(0.98);
+    }
+
+    .domain-highlight {
+        border-color: var(--color-accent-purple) !important;
+        box-shadow: 0 0 40px rgba(157, 78, 221, 0.7) !important;
+        background: rgba(157, 78, 221, 0.15) !important;
+    }
+
+    .technique-highlight {
+        border-color: var(--color-accent-cyan) !important;
+        box-shadow: var(--shadow-glow-strong) !important;
+        background: rgba(0, 212, 255, 0.1) !important;
+    }
+</style>
+
+<script>
+    function showTechniqueDetail(techniqueId, techniqueName, techniqueDescription) {
+        // Scroll to the detail section
+        const detailSection = document.getElementById('techniqueDetailSection');
+        const titleElement = document.getElementById('techniqueDetailTitle');
+        const contentElement = document.getElementById('techniqueDetailContent');
+
+        // Update content
+        titleElement.innerHTML = '⚡ ' + techniqueName;
+        contentElement.innerHTML = techniqueDescription;
+
+        // Show the section with animation
+        detailSection.style.display = 'block';
+
+        // Smooth scroll to the detail section
+        setTimeout(() => {
+            detailSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+
+        // Highlight the clicked technique card
+        document.querySelectorAll('.technique-card').forEach(card => {
+            card.classList.remove('technique-highlight');
+        });
+        event.currentTarget.classList.add('technique-highlight');
+    }
+
+    function closeTechniqueDetail() {
+        const detailSection = document.getElementById('techniqueDetailSection');
+        detailSection.style.display = 'none';
+
+        // Remove highlight from all cards
+        document.querySelectorAll('.technique-card').forEach(card => {
+            card.classList.remove('technique-highlight');
+        });
+
+        // Scroll back to techniques section
+        const techniquesSection = document.querySelector('.section-header');
+        if (techniquesSection) {
+            techniquesSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    function showDomainDetail(characterName, domainDescription) {
+        const detailSection = document.getElementById('domainDetailSection');
+        const titleElement = document.getElementById('domainDetailTitle');
+        const contentElement = document.getElementById('domainDetailContent');
+
+        titleElement.innerHTML = '🌀 ' + characterName + '\'s Domain Expansion';
+        contentElement.innerHTML = domainDescription;
+
+        detailSection.style.display = 'block';
+
+        setTimeout(() => {
+            detailSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+
+        const domainCard = document.querySelector('.domain-card');
+        if (domainCard) {
+            domainCard.classList.add('domain-highlight');
+        }
+    }
+
+    function closeDomainDetail() {
+        const detailSection = document.getElementById('domainDetailSection');
+        detailSection.style.display = 'none';
+
+        const domainCard = document.querySelector('.domain-card');
+        if (domainCard) {
+            domainCard.classList.remove('domain-highlight');
+        }
+
+        if (domainCard) {
+            domainCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    // Close detail section when pressing Escape key
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            closeTechniqueDetail();
+            closeDomainDetail();
+        }
+    });
+</script>
+{% endblock %}

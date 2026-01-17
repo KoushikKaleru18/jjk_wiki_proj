@@ -1,0 +1,58 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A comprehensive wiki on Jujutsu Kaisen fundamentals, characters, and events">
+    <title>{% block title %}JJK Wiki{% endblock %} | Jujutsu Kaisen Encyclopedia</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="container"
+            style="display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; padding: 0 1rem;">
+            <a class="navbar-brand" href="{% url 'home' %}">⚡ JJK WIKI</a>
+            <div style="display: flex; gap: 1.5rem; align-items: center;">
+                <div style="display: flex; gap: 0.5rem;">
+                    <a class="nav-link" href="{% url 'fundamental_list' %}">Fundamentals</a>
+                    <a class="nav-link" href="{% url 'character_list' %}">Characters</a>
+                    <a class="nav-link" href="{% url 'event_list' %}">Events</a>
+                </div>
+                <div
+                    style="display: flex; gap: 0.5rem; align-items: center; border-left: 1px solid rgba(157, 78, 221, 0.3); padding-left: 1rem;">
+                    {% if user.is_authenticated %}
+                    <a class="nav-link" href="{% url 'my_suggestions' %}" style="font-size: 0.9rem;">My Suggestions</a>
+                    <span
+                        style="color: var(--color-accent-blue); font-weight: 600; font-size: 0.9rem;">{{request.user.username.title}}</span>
+                    <a class="nav-link" href="{% url 'logout' %}"
+                        style="font-size: 0.9rem; color: var(--color-accent-red) !important;">Logout</a>
+                    {% else %}
+                    <a class="nav-link" href="{% url 'login' %}" style="font-size: 0.9rem;">Login</a>
+                    <a class="nav-link" href="{% url 'register' %}"
+                        style="font-size: 0.9rem; background: rgba(0, 212, 255, 0.1); padding: 0.5rem 1rem !important;">Register</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 0 1rem;">
+            <p class="footer-text">
+                © 2026 <span class="footer-accent">JJK Wiki</span> - A comprehensive encyclopedia of Jujutsu Kaisen
+            </p>
+            <p class="footer-text" style="margin-top: 0.5rem; font-size: 0.75rem;">
+                Powered by cursed energy ⚡
+            </p>
+        </div>
+    </footer>
+</body>
+
+</html>

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Fundamentals{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 1200px; margin: 0 auto; padding: 2rem 1rem;">
+    <h1 class="page-title">Fundamentals of JJK</h1>
+
+    <div class="list-grid">
+        {% for fundamental in fundamentals %}
+        <a href="{{ fundamental.get_absolute_url }}" style="text-decoration: none;">
+            <div class="list-item-card">
+                <h3 class="card-title">{{ fundamental.title }}</h3>
+                <p class="card-text">{{ fundamental.description|truncatewords:20 }}</p>
+            </div>
+        </a>
+        {% empty %}
+        <div style="grid-column: 1 / -1; text-align: center; padding: 3rem;">
+            <p style="color: var(--color-text-secondary); font-size: 1.125rem;">
+                No fundamentals available yet. Check back soon!
+            </p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

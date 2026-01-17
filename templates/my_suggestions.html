@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}My Suggestions{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 1100px; margin: 2rem auto; padding: 0 1rem;">
+    <h1 class="page-title">📋 My Suggestions</h1>
+
+    {% if messages %}
+    <div style="margin-bottom: 1.5rem;">
+        {% for message in messages %}
+        <div class="alert"
+            style="padding: 1rem; border-radius: 8px; margin-bottom: 1rem; background: rgba(0, 212, 255, 0.1); border: 1px solid var(--color-accent-blue); color: var(--color-text-primary);">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if suggestions %}
+    <div style="display: grid; gap: 1.5rem; margin-top: 2rem;">
+        {% for suggestion in suggestions %}
+        <div class="card-custom" style="padding: 1.5rem; position: relative;">
+            <!-- Status Badge -->
+            <div style="position: absolute; top: 1rem; right: 1rem;">
+                {% if suggestion.status == 'pending' %}
+                <span class="badge-custom"
+                    style="background: rgba(255, 193, 7, 0.2); color: #ffc107; border: 1px solid #ffc107;">
+                    ⏳ Pending Review
+                </span>
+                {% elif suggestion.status == 'approved' %}
+                <span class="badge-custom"
+                    style="background: rgba(0, 255, 127, 0.2); color: #00ff7f; border: 1px solid #00ff7f;">
+                    ✅ Approved
+                </span>
+                {% elif suggestion.status == 'rejected' %}
+                <span class="badge-custom"
+                    style="background: rgba(255, 0, 110, 0.2); color: var(--color-accent-red); border: 1px solid var(--color-accent-red);">
+                    ❌ Rejected
+                </span>
+                {% endif %}
+            </div>
+
+            <!-- Content Info -->
+            <div style="margin-bottom: 1rem;">
+                <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem; color: var(--color-accent-cyan);">
+                    {{ suggestion.get_content_type_display }}: {{ suggestion.field_name|title }}
+                </h3>
+                <p style="color: var(--color-text-muted); font-size: 0.875rem;">
+                    Submitted {{ suggestion.created_at|date:"M d, Y \a\t H:i" }}
+                    {% if suggestion.reviewed_at %}
+                    • Reviewed {{ suggestion.reviewed_at|date:"M d, Y \a\t H:i" }}
+                    {% endif %}
+                </p>
+            </div>
+
+            <!-- Suggested Change -->
+            <div style="margin-bottom: 1rem;">
+                <h4 style="font-size: 0.875rem; color: var(--color-text-muted); margin-bottom: 0.5rem;">Suggested
+                    Content:</h4>
+                <p
+                    style="color: var(--color-text-primary); background: rgba(26, 22, 37, 0.6); padding: 0.75rem; border-radius: 6px; border-left: 3px solid var(--color-accent-blue);">
+                    {{ suggestion.suggested_value|truncatewords:30 }}
+                </p>
+            </div>
+
+            {% if suggestion.suggestion_reason %}
+            <div style="margin-bottom: 1rem;">
+                <h4 style="font-size: 0.875rem; color: var(--color-text-muted); margin-bottom: 0.5rem;">Reason:</h4>
+                <p style="color: var(--color-text-secondary);">{{ suggestion.suggestion_reason }}</p>
+            </div>
+            {% endif %}
+
+            {% if suggestion.review_notes and suggestion.status == 'rejected' %}
+            <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255, 0, 110, 0.2);">
+                <h4 style="font-size: 0.875rem; color: var(--color-accent-red); margin-bottom: 0.5rem;">Admin Review
+                    Notes:</h4>
+                <p style="color: var(--color-text-secondary);">{{ suggestion.review_notes }}</p>
+            </div>
+            {% endif %}
+
+            <!-- Link to Object -->
+            {% with obj=suggestion.get_content_object %}
+            {% if obj %}
+            <div style="margin-top: 1rem;">
+                <a href="{{ obj.get_absolute_url }}"
+                    style="color: var(--color-accent-blue); font-size: 0.875rem; font-weight: 600;">
+                    View {{ suggestion.get_content_type_display }} →
+                </a>
+            </div>
+            {% endif %}
+            {% endwith %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination (if needed) -->
+    {% if is_paginated %}
+    <div style="margin-top: 2rem; text-align: center;">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}" class="back-button" style="margin: 0 0.5rem;">Previous</a>
+        {% endif %}
+        <span style="color: var(--color-text-secondary);">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages
+            }}</span>
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}" class="btn-primary-custom" style="margin: 0 0.5rem;">Next</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="card-custom" style="margin-top: 2rem; text-align: center; padding: 3rem;">
+        <p style="font-size: 1.125rem; color: var(--color-text-secondary); margin-bottom: 1rem;">
+            📝 You haven't submitted any suggestions yet.
+        </p>
+        <p style="color: var(--color-text-muted);">
+            Browse characters, fundamentals, or events to suggest improvements!
+        </p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

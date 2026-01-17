@@ -1,0 +1,318 @@
+{% extends 'base.html' %}
+
+{% block title %}Characters{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 1200px; margin: 0 auto; padding: 2rem 1rem;">
+    <h1 class="page-title">Sorcerers & Curses</h1>
+
+    <!-- Category Tabs -->
+    <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; justify-content: center;">
+        <button class="category-tab active" data-category="all" onclick="filterCategory('all')">
+            All ({{ characters.count }})
+        </button>
+        <button class="category-tab" data-category="sorcerers" onclick="filterCategory('sorcerers')">
+            ⚔️ Sorcerers ({{ sorcerers.count }})
+        </button>
+        <button class="category-tab" data-category="curses" onclick="filterCategory('curses')">
+            👹 Curses ({{ curses.count }})
+        </button>
+        <button class="category-tab" data-category="curse-users" onclick="filterCategory('curse-users')">
+            🔮 Curse Users ({{ curse_users.count }})
+        </button>
+        {% if others.count > 0 %}
+        <button class="category-tab" data-category="others" onclick="filterCategory('others')">
+            ✨ Others ({{ others.count }})
+        </button>
+        {% endif %}
+    </div>
+
+    <!-- Sorcerers Section -->
+    <div class="category-section" data-category="sorcerers">
+        <h2 class="category-header">
+            <span class="category-icon">⚔️</span> Jujutsu Sorcerers
+        </h2>
+        <div class="character-grid">
+            {% for character in sorcerers %}
+            <a href="{{ character.get_absolute_url }}" style="text-decoration: none;">
+                <div class="character-card">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                        <h3 class="character-name" style="margin: 0;">{{ character.name }}</h3>
+                        <span class="badge-custom"
+                            style="background: linear-gradient(135deg, #ffd700, #ff8c00); color: #000; font-size: 0.75rem; padding: 0.25rem 0.625rem;">
+                            {{ character.grade }}
+                        </span>
+                    </div>
+                    <p class="character-role">{{ character.role }}</p>
+                    {% if character.affiliation %}
+                    <p style="color: var(--color-text-muted); font-size: 0.875rem; margin-bottom: 0.75rem;">
+                        📍 {{ character.affiliation }}
+                    </p>
+                    {% endif %}
+                    <p class="character-description">{{ character.description|truncatewords:15 }}</p>
+                    {% if character.techniques.all %}
+                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(157, 78, 221, 0.2);">
+                        <p style="color: var(--color-text-muted); font-size: 0.875rem; margin-bottom: 0.5rem;">
+                            Techniques:</p>
+                        {% for technique in character.techniques.all|slice:":3" %}
+                        <span class="badge-custom badge-technique">{{ technique.name }}</span>
+                        {% endfor %}
+                        {% if character.techniques.count > 3 %}
+                        <span class="badge-custom badge-technique">+{{ character.techniques.count|add:"-3" }}
+                            more</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </a>
+            {% empty %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 2rem;">
+                <p style="color: var(--color-text-secondary);">No sorcerers found.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Curses Section -->
+    <div class="category-section" data-category="curses">
+        <h2 class="category-header">
+            <span class="category-icon">👹</span> Cursed Spirits
+        </h2>
+        <div class="character-grid">
+            {% for character in curses %}
+            <a href="{{ character.get_absolute_url }}" style="text-decoration: none;">
+                <div class="character-card curse-card">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                        <h3 class="character-name" style="margin: 0;">{{ character.name }}</h3>
+                        <span class="badge-custom"
+                            style="background: linear-gradient(135deg, #ff006e, #c9184a); color: #fff; font-size: 0.75rem; padding: 0.25rem 0.625rem;">
+                            {{ character.grade }}
+                        </span>
+                    </div>
+                    <p class="character-role">{{ character.role }}</p>
+                    <p class="character-description">{{ character.description|truncatewords:15 }}</p>
+                    {% if character.techniques.all %}
+                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255, 0, 110, 0.2);">
+                        <p style="color: var(--color-text-muted); font-size: 0.875rem; margin-bottom: 0.5rem;">
+                            Abilities:</p>
+                        {% for technique in character.techniques.all|slice:":3" %}
+                        <span class="badge-custom"
+                            style="background: rgba(255, 0, 110, 0.3); color: var(--color-accent-red);">
+                            {{technique.name }}</span>
+                        {% endfor %}
+                        {% if character.techniques.count > 3 %}
+                        <span class="badge-custom"
+                            style="background: rgba(255, 0, 110, 0.3); color: var(--color-accent-red);">
+                            +{{ character.techniques.count|add:"-3" }} more</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </a>
+            {% empty %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 2rem;">
+                <p style="color: var(--color-text-secondary);">No curses found.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Curse Users Section -->
+    <div class="category-section" data-category="curse-users">
+        <h2 class="category-header">
+            <span class="category-icon">🔮</span> Curse Users
+        </h2>
+        <div class="character-grid">
+            {% for character in curse_users %}
+            <a href="{{ character.get_absolute_url }}" style="text-decoration: none;">
+                <div class="character-card curse-user-card">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                        <h3 class="character-name" style="margin: 0;">{{ character.name }}</h3>
+                        <span class="badge-custom"
+                            style="background: linear-gradient(135deg, #9d4edd, #7209b7); color: #fff; font-size: 0.75rem; padding: 0.25rem 0.625rem;">
+                            {{ character.grade }}
+                        </span>
+                    </div>
+                    <p class="character-role">{{ character.role }}</p>
+                    {% if character.affiliation %}
+                    <p style="color: var(--color-text-muted); font-size: 0.875rem; margin-bottom: 0.75rem;">
+                        📍 {{ character.affiliation }}
+                    </p>
+                    {% endif %}
+                    <p class="character-description">{{ character.description|truncatewords:15 }}</p>
+                    {% if character.techniques.all %}
+                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(157, 78, 221, 0.2);">
+                        <p style="color: var(--color-text-muted); font-size: 0.875rem; margin-bottom: 0.5rem;">
+                            Techniques:</p>
+                        {% for technique in character.techniques.all|slice:":3" %}
+                        <span class="badge-custom"
+                            style="background: rgba(157, 78, 221, 0.3); color: var(--color-accent-purple);">
+                            {{ technique.name }}</span>
+                        {% endfor %}
+                        {% if character.techniques.count > 3 %}
+                        <span class="badge-custom"
+                            style="background: rgba(157, 78, 221, 0.3); color: var(--color-accent-purple);">
+                            +{{ character.techniques.count|add:"-3" }} more</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </a>
+            {% empty %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 2rem;">
+                <p style="color: var(--color-text-secondary);">No curse users found.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Others Section -->
+    {% if others.count > 0 %}
+    <div class="category-section" data-category="others">
+        <h2 class="category-header">
+            <span class="category-icon">✨</span> Others
+        </h2>
+        <div class="character-grid">
+            {% for character in others %}
+            <a href="{{ character.get_absolute_url }}" style="text-decoration: none;">
+                <div class="character-card">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                        <h3 class="character-name" style="margin: 0;">{{ character.name }}</h3>
+                        <span class="badge-custom"
+                            style="background: linear-gradient(135deg, #ffd700, #ff8c00); color: #000; font-size: 0.75rem; padding: 0.25rem 0.625rem;">
+                            {{ character.grade }}
+                        </span>
+                    </div>
+                    <p class="character-role">{{ character.role }}</p>
+                    <p class="character-description">{{ character.description|truncatewords:15 }}</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    /* Category Tabs */
+    .category-tab {
+        background: rgba(26, 22, 37, 0.6);
+        border: 2px solid rgba(157, 78, 221, 0.3);
+        color: var(--color-text-secondary);
+        padding: 0.75rem 1.5rem;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all var(--transition-fast);
+        font-family: 'Outfit', sans-serif;
+    }
+
+    .category-tab:hover {
+        border-color: var(--color-accent-blue);
+        background: rgba(0, 212, 255, 0.1);
+        color: var(--color-accent-blue);
+        transform: translateY(-2px);
+    }
+
+    .category-tab.active {
+        background: var(--gradient-accent);
+        border-color: transparent;
+        color: white;
+        box-shadow: var(--shadow-glow);
+    }
+
+    /* Category Headers */
+    .category-header {
+        font-size: 2rem;
+        font-weight: 800;
+        margin-bottom: 1.5rem;
+        margin-top: 3rem;
+        color: var(--color-text-primary);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid rgba(157, 78, 221, 0.3);
+    }
+
+    .category-icon {
+        font-size: 2.5rem;
+        display: inline-block;
+        animation: float 3s ease-in-out infinite;
+    }
+
+    .category-section {
+        animation: fadeIn 0.5s ease;
+    }
+
+    .category-section.hidden {
+        display: none;
+    }
+
+    /* Curse Card Variant */
+    .curse-card {
+        border-color: rgba(255, 0, 110, 0.3) !important;
+    }
+
+    .curse-card:hover {
+        border-color: var(--color-accent-red) !important;
+    }
+
+    /* Curse User Card Variant */
+    .curse-user-card {
+        border-color: rgba(157, 78, 221, 0.4) !important;
+    }
+
+    .curse-user-card:hover {
+        border-color: var(--color-accent-purple) !important;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<script>
+    function filterCategory(category) {
+        // Update active tab
+        document.querySelectorAll('.category-tab').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        document.querySelector(`[data-category="${category}"]`).classList.add('active');
+
+        // Show/hide sections
+        const sections = document.querySelectorAll('.category-section');
+        if (category === 'all') {
+            sections.forEach(section => {
+                section.classList.remove('hidden');
+            });
+        } else {
+            sections.forEach(section => {
+                if (section.dataset.category === category) {
+                    section.classList.remove('hidden');
+                } else {
+                    section.classList.add('hidden');
+                }
+            });
+        }
+    }
+
+    // Initially show all
+    window.addEventListener('DOMContentLoaded', () => {
+        filterCategory('all');
+    });
+</script>
+{% endblock %}
